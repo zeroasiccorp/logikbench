@@ -24,7 +24,7 @@ module test_dffasync_smoke;
    reg [DW-1:0]	  newd;
 
    initial begin
-      errors = 0; nreset = 0; d = 8'hA5;
+      #0 errors = 0; nreset = 0; d = 8'hA5;
       #3;   // async reset holds q=0 with no clock edge
       if (q !== {DW{1'b0}}) begin
          errors = errors + 1; $display("FAIL: async reset q=%h", q);
