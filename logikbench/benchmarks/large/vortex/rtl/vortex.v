@@ -1,10 +1,117 @@
 module vortex_core_wrap (
 	clk,
 	reset,
+	dcr_req_valid,
+	dcr_req_data,
+	dcr_rsp_valid,
+	dcr_rsp_data,
+	dcache_req_valid,
+	dcache_req_rw,
+	dcache_req_addr,
+	dcache_req_data,
+	dcache_req_byteen,
+	dcache_req_attr,
+	dcache_req_tag,
+	dcache_req_ready,
+	dcache_rsp_valid,
+	dcache_rsp_data,
+	dcache_rsp_tag,
+	dcache_rsp_ready,
+	icache_req_valid,
+	icache_req_rw,
+	icache_req_addr,
+	icache_req_data,
+	icache_req_byteen,
+	icache_req_attr,
+	icache_req_tag,
+	icache_req_ready,
+	icache_rsp_valid,
+	icache_rsp_data,
+	icache_rsp_tag,
+	icache_rsp_ready,
+	kmu_valid,
+	kmu_data,
+	kmu_ready,
+	gbar_req_valid,
+	gbar_req_data,
+	gbar_req_ready,
+	gbar_rsp_valid,
+	gbar_rsp_data,
+	gbar_rsp_ready,
 	busy
 );
 	input wire clk;
 	input wire reset;
+	input wire dcr_req_valid;
+	localparam VX_gpu_pkg_VX_DCR_ADDR_WIDTH = 12;
+	localparam VX_gpu_pkg_VX_DCR_DATA_WIDTH = 32;
+	input wire [44:0] dcr_req_data;
+	output wire dcr_rsp_valid;
+	output wire [31:0] dcr_rsp_data;
+	localparam VX_gpu_pkg_DCACHE_WORD_SIZE = 16;
+	localparam VX_gpu_pkg_XLENB = 4;
+	localparam VX_gpu_pkg_LSU_WORD_SIZE = VX_gpu_pkg_XLENB;
+	localparam VX_gpu_pkg_DCACHE_CHANNELS = 1;
+	localparam VX_gpu_pkg_DCACHE_NUM_REQS = 1;
+	output wire [0:0] dcache_req_valid;
+	output wire [0:0] dcache_req_rw;
+	localparam VX_gpu_pkg_DCACHE_ADDR_WIDTH = 28;
+	output wire [27:0] dcache_req_addr;
+	output wire [127:0] dcache_req_data;
+	output wire [15:0] dcache_req_byteen;
+	localparam VX_gpu_pkg_NC_BITS = 0;
+	localparam VX_gpu_pkg_NT_BITS = 2;
+	localparam VX_gpu_pkg_NW_BITS = 2;
+	localparam VX_gpu_pkg_HART_ID_BITS = 4;
+	localparam VX_gpu_pkg_HART_ID_WIDTH = VX_gpu_pkg_HART_ID_BITS;
+	localparam VX_gpu_pkg_MEM_ATTR_WIDTH = 13;
+	output wire [12:0] dcache_req_attr;
+	localparam VX_gpu_pkg_DCACHE_MERGED_REQS = 1;
+	localparam VX_gpu_pkg_DCACHE_MEM_BATCHES = 1;
+	localparam VX_gpu_pkg_DCACHE_TAG_ID_BITS = 2;
+	localparam VX_gpu_pkg_UUID_WIDTH = 44;
+	localparam VX_gpu_pkg_DCACHE_CORE_TAG_WIDTH = 46;
+	localparam VX_gpu_pkg_DCACHE_TAG_WIDTH_BASE = 47;
+	localparam VX_gpu_pkg_DCACHE_TAG_WIDTH = VX_gpu_pkg_DCACHE_TAG_WIDTH_BASE;
+	output wire [46:0] dcache_req_tag;
+	input wire [0:0] dcache_req_ready;
+	input wire [0:0] dcache_rsp_valid;
+	input wire [127:0] dcache_rsp_data;
+	input wire [46:0] dcache_rsp_tag;
+	output wire [0:0] dcache_rsp_ready;
+	output wire icache_req_valid;
+	output wire icache_req_rw;
+	localparam VX_gpu_pkg_ICACHE_WORD_SIZE = 4;
+	localparam VX_gpu_pkg_ICACHE_ADDR_WIDTH = 30;
+	output wire [29:0] icache_req_addr;
+	output wire [31:0] icache_req_data;
+	output wire [3:0] icache_req_byteen;
+	output wire [12:0] icache_req_attr;
+	localparam VX_gpu_pkg_NW_WIDTH = VX_gpu_pkg_NW_BITS;
+	localparam VX_gpu_pkg_ICACHE_TAG_ID_BITS = VX_gpu_pkg_NW_WIDTH;
+	localparam VX_gpu_pkg_ICACHE_FETCH_TAG_WIDTH = 46;
+	localparam VX_gpu_pkg_ICACHE_TAG_WIDTH_BASE = 47;
+	localparam VX_gpu_pkg_ICACHE_TAG_WIDTH = VX_gpu_pkg_ICACHE_TAG_WIDTH_BASE;
+	output wire [46:0] icache_req_tag;
+	input wire icache_req_ready;
+	input wire icache_rsp_valid;
+	input wire [31:0] icache_rsp_data;
+	input wire [46:0] icache_rsp_tag;
+	output wire icache_rsp_ready;
+	input wire kmu_valid;
+	localparam VX_gpu_pkg_CTA_TID_WIDTH = 4;
+	localparam VX_gpu_pkg_PC_BITS = 32;
+	input wire [395:0] kmu_data;
+	output wire kmu_ready;
+	output wire gbar_req_valid;
+	localparam VX_gpu_pkg_NB_BITS = 3;
+	localparam VX_gpu_pkg_NB_WIDTH = VX_gpu_pkg_NB_BITS;
+	localparam VX_gpu_pkg_NC_WIDTH = 1;
+	output wire [4:0] gbar_req_data;
+	input wire gbar_req_ready;
+	input wire gbar_rsp_valid;
+	input wire [2:0] gbar_rsp_data;
+	output wire gbar_rsp_ready;
 	output wire busy;
 	generate
 		if (1) begin : dcr_bus_if
@@ -16,18 +123,6 @@ module vortex_core_wrap (
 			wire [31:0] rsp_data;
 		end
 	endgenerate
-	localparam VX_gpu_pkg_DCACHE_WORD_SIZE = 16;
-	localparam VX_gpu_pkg_XLENB = 4;
-	localparam VX_gpu_pkg_LSU_WORD_SIZE = VX_gpu_pkg_XLENB;
-	localparam VX_gpu_pkg_DCACHE_CHANNELS = 1;
-	localparam VX_gpu_pkg_DCACHE_NUM_REQS = 1;
-	localparam VX_gpu_pkg_DCACHE_MERGED_REQS = 1;
-	localparam VX_gpu_pkg_DCACHE_MEM_BATCHES = 1;
-	localparam VX_gpu_pkg_DCACHE_TAG_ID_BITS = 2;
-	localparam VX_gpu_pkg_UUID_WIDTH = 44;
-	localparam VX_gpu_pkg_DCACHE_CORE_TAG_WIDTH = 46;
-	localparam VX_gpu_pkg_DCACHE_TAG_WIDTH_BASE = 47;
-	localparam VX_gpu_pkg_DCACHE_TAG_WIDTH = VX_gpu_pkg_DCACHE_TAG_WIDTH_BASE;
 	localparam _param_3A2A6_DATA_SIZE = VX_gpu_pkg_DCACHE_WORD_SIZE;
 	localparam _param_3A2A6_TAG_WIDTH = VX_gpu_pkg_DCACHE_TAG_WIDTH;
 	genvar _arr_3A2A6;
@@ -52,13 +147,6 @@ module vortex_core_wrap (
 			wire rsp_ready;
 		end
 	endgenerate
-	localparam VX_gpu_pkg_NW_BITS = 2;
-	localparam VX_gpu_pkg_NW_WIDTH = VX_gpu_pkg_NW_BITS;
-	localparam VX_gpu_pkg_ICACHE_TAG_ID_BITS = VX_gpu_pkg_NW_WIDTH;
-	localparam VX_gpu_pkg_ICACHE_FETCH_TAG_WIDTH = 46;
-	localparam VX_gpu_pkg_ICACHE_TAG_WIDTH_BASE = 47;
-	localparam VX_gpu_pkg_ICACHE_TAG_WIDTH = VX_gpu_pkg_ICACHE_TAG_WIDTH_BASE;
-	localparam VX_gpu_pkg_ICACHE_WORD_SIZE = 4;
 	localparam _param_61AD2_DATA_SIZE = VX_gpu_pkg_ICACHE_WORD_SIZE;
 	localparam _param_61AD2_TAG_WIDTH = VX_gpu_pkg_ICACHE_TAG_WIDTH;
 	generate
@@ -104,6 +192,49 @@ module vortex_core_wrap (
 			wire rsp_ready;
 		end
 	endgenerate
+	assign dcr_bus_if.req_valid = dcr_req_valid;
+	assign dcr_bus_if.req_data = dcr_req_data;
+	assign dcr_rsp_valid = dcr_bus_if.rsp_valid;
+	assign dcr_rsp_data = dcr_bus_if.rsp_data;
+	genvar _gv_i_1;
+	generate
+		for (_gv_i_1 = 0; _gv_i_1 < VX_gpu_pkg_DCACHE_NUM_REQS; _gv_i_1 = _gv_i_1 + 1) begin : g_dcache
+			localparam i = _gv_i_1;
+			assign dcache_req_valid[i] = dcache_bus_if[i].req_valid;
+			assign dcache_req_rw[i] = dcache_bus_if[i].req_data[232];
+			assign dcache_req_addr[i * 28+:28] = dcache_bus_if[i].req_data[231-:28];
+			assign dcache_req_data[i * 128+:128] = dcache_bus_if[i].req_data[203-:128];
+			assign dcache_req_byteen[i * 16+:16] = dcache_bus_if[i].req_data[75-:16];
+			assign dcache_req_attr[i * VX_gpu_pkg_MEM_ATTR_WIDTH+:VX_gpu_pkg_MEM_ATTR_WIDTH] = dcache_bus_if[i].req_data[59-:13];
+			assign dcache_req_tag[i * 47+:47] = dcache_bus_if[i].req_data[46-:_param_3A2A6_TAG_WIDTH];
+			assign dcache_bus_if[i].req_ready = dcache_req_ready[i];
+			assign dcache_bus_if[i].rsp_valid = dcache_rsp_valid[i];
+			assign dcache_bus_if[i].rsp_data[174-:128] = dcache_rsp_data[i * 128+:128];
+			assign dcache_bus_if[i].rsp_data[46-:_param_3A2A6_TAG_WIDTH] = dcache_rsp_tag[i * 47+:47];
+			assign dcache_rsp_ready[i] = dcache_bus_if[i].rsp_ready;
+		end
+	endgenerate
+	assign icache_req_valid = icache_bus_if.req_valid;
+	assign icache_req_rw = icache_bus_if.req_data[126];
+	assign icache_req_addr = icache_bus_if.req_data[125-:30];
+	assign icache_req_data = icache_bus_if.req_data[95-:32];
+	assign icache_req_byteen = icache_bus_if.req_data[63-:4];
+	assign icache_req_attr = icache_bus_if.req_data[59-:13];
+	assign icache_req_tag = icache_bus_if.req_data[46-:47];
+	assign icache_bus_if.req_ready = icache_req_ready;
+	assign icache_bus_if.rsp_valid = icache_rsp_valid;
+	assign icache_bus_if.rsp_data[78-:32] = icache_rsp_data;
+	assign icache_bus_if.rsp_data[46-:47] = icache_rsp_tag;
+	assign icache_rsp_ready = icache_bus_if.rsp_ready;
+	assign kmu_bus_if.valid = kmu_valid;
+	assign kmu_bus_if.data = kmu_data;
+	assign kmu_ready = kmu_bus_if.ready;
+	assign gbar_req_valid = gbar_bus_if.req_valid;
+	assign gbar_req_data = gbar_bus_if.req_data;
+	assign gbar_bus_if.req_ready = gbar_req_ready;
+	assign gbar_bus_if.rsp_valid = gbar_rsp_valid;
+	assign gbar_bus_if.rsp_data = gbar_rsp_data;
+	assign gbar_rsp_ready = gbar_bus_if.rsp_ready;
 	localparam _bbase_D1E3E_dcache_bus_if = 0;
 	function automatic [11:0] sv2v_cast_12;
 		input reg [11:0] inp;
